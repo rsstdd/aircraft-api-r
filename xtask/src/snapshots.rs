@@ -174,7 +174,7 @@ impl Drop for Container {
       return;
     }
     let _ = Command::new("docker")
-      .args(["rm", "--force", &self.id])
+      .args(["rm", "--force", "--volumes", &self.id])
       .stdout(Stdio::null())
       .stderr(Stdio::null())
       .status();
