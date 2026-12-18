@@ -153,7 +153,8 @@ pub const COVERED_MIGRATIONS: &[&str] = &[
   "031_ownership_cost_annual_contribution.sql",
 ];
 
-/// A disposable `PostgreSQL` container, force-removed when the guard drops.
+/// A disposable `PostgreSQL` container, force-removed together with its
+/// anonymous data volume when the guard drops.
 #[derive(Debug)]
 pub struct DockerPostgres {
   container_id: String,
@@ -164,7 +165,7 @@ pub struct DockerPostgres {
 impl Drop for DockerPostgres {
   fn drop(&mut self) {
     let _ = Command::new("docker")
-      .args(["rm", "--force", &self.container_id])
+      .args(["rm", "--force", "--volumes", &self.container_id])
       .stdout(Stdio::null())
       .stderr(Stdio::null())
       .status();
@@ -203,7 +204,7 @@ pub async fn start_postgres(
   let port_output = Command::new("docker").args(["port", &container_id, "5432/tcp"]).output()?;
   if !port_output.status.success() {
     let _ = Command::new("docker")
-      .args(["rm", "--force", &container_id])
+      .args(["rm", "--force", "--volumes", &container_id])
       .stdout(Stdio::null())
       .stderr(Stdio::null())
       .status();
